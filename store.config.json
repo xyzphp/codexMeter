@@ -1,0 +1,16 @@
+{
+  "id": "gh-xyzphp-codexmeter",
+  "name": "GPT 监控",
+  "description": "GPT 监控（chatgpt-monitor）的单应用签名来源。",
+  "homepage": "https://xyzphp.github.io/codexMeter/",
+  "scope": "app",
+  "repository": "https://github.com/xyzphp/codexMeter",
+  "access": "public",
+  "keys": [
+    {
+      "id": "9f2f03ca6c71e4b8",
+      "algorithm": "ed25519",
+      "key": "0zvkwqyO+fQlITZS2vXKM4OpeZfIiM9dYe5GXVL+YsM="
+    }
+  ]
+}

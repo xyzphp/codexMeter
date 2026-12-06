@@ -1,0 +1,30 @@
+name: Publish App Source
+
+# 将单应用源码构建、签名并发布到 GitHub Pages（安装包放在 api/v1/packages/，与数据同域）。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/chatgpt-monitor/**'
+      - 'store.config.json'
+      - '.github/workflows/publish-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish-app-source
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    uses: xyzphp/desk-store/.github/workflows/publish-single-app.yml@da176f7f0bae2742a7723130fe089a9481ef5104
+    with:
+      apps-dir: apps
+      config: store.config.json
+      environment: store-publish
+      appcheck-ref: da176f7f0bae2742a7723130fe089a9481ef5104

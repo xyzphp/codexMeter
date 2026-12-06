@@ -6,6 +6,18 @@
 
 数据查询不会提交模型提示词，也不会发起模型探测请求，因此额度查询不会通过发送对话请求来获取数据。
 
+## GitHub 单应用源
+
+在桌面系统的「应用管理 → 管理 → 商店源」添加 `https://github.com/xyzphp/codexMeter`，核对下面的 Ed25519 公钥指纹：
+
+```text
+9f2f 03ca 6c71 e4b8 6de8 7517 64a5 730c 90a9 9711 185d d899 9669 4c14 8786 1eb9
+```
+
+首次安装可以选择「添加并安装」。以前从综合商店安装过「GPT 监控」的用户，添加来源后在新来源的应用详情里选择「更换来源并安装」，确认原服务地址及配置后完成更新。应用标识仍为 `chatgpt-monitor`，已有安装可直接更换来源。
+
+单应用源发布的是桌面扩展包。额度数据仍由自行部署的 codexMeter 服务提供，连接凭据在安装时填写。扩展包在 [`apps/chatgpt-monitor`](apps/chatgpt-monitor) 维护，安装包有变动时递增 `package/manifest.json` 的版本。推送到 `main` 后，`Publish App Source` 工作流签名并发布到 GitHub Pages，目录入口为 [`api/v1/store.json`](https://xyzphp.github.io/codexMeter/api/v1/store.json)。GitHub 的 `store-publish` 环境保存签名私钥，仅允许 `main` 使用。
+
 ## 效果演示
 
 ### 设备实机效果
