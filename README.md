@@ -16,7 +16,7 @@
 
 首次安装可以选择「添加并安装」。以前从综合商店安装过「GPT 监控」的用户，添加来源后在新来源的应用详情里选择「更换来源并安装」，确认原服务地址及配置后完成更新。应用标识仍为 `chatgpt-monitor`，已有安装可直接更换来源。
 
-单应用源发布的是桌面扩展包。额度数据仍由自行部署的 codexMeter 服务提供，连接凭据在安装时填写。扩展包在 [`apps/chatgpt-monitor`](apps/chatgpt-monitor) 维护，安装包有变动时递增 `package/manifest.json` 的版本。推送到 `main` 后，`Publish App Source` 工作流签名并发布到 GitHub Pages，目录入口为 [`api/v1/store.json`](https://xyzphp.github.io/codexMeter/api/v1/store.json)。GitHub 的 `store-publish` 环境保存签名私钥，仅允许 `main` 使用。
+单应用源发布的是桌面扩展包。额度数据仍由自行部署的 codexMeter 服务提供，连接凭据在安装时填写。扩展包在 [`apps/chatgpt-monitor`](apps/chatgpt-monitor) 维护，安装包有变动时递增 `package/manifest.json` 的版本。推送到 `main` 后，`Publish App Source` 工作流将签名目录和安装包发布到专用的 [`desk-store-source` Release](https://github.com/xyzphp/codexMeter/releases/tag/desk-store-source)。支持该来源的新版本桌面系统从 Release 安装和检查更新。GitHub 的 `store-publish` 环境保存签名私钥，仅允许 `main` 使用。
 
 ## 效果演示
 

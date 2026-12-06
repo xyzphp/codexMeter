@@ -1,6 +1,5 @@
 name: Publish App Source
 
-# 将单应用源码构建、签名并发布到 GitHub Pages（安装包放在 api/v1/packages/，与数据同域）。
 on:
   push:
     branches: [main]
@@ -12,21 +11,101 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: publish-app-source
   cancel-in-progress: false
 
+env:
+  APPCHECK_REF: da176f7f0bae2742a7723130fe089a9481ef5104
+  SOURCE_TAG: desk-store-source
+
 jobs:
-  publish:
+  build:
     if: github.ref == 'refs/heads/main'
-    uses: xyzphp/desk-store/.github/workflows/publish-single-app.yml@da176f7f0bae2742a7723130fe089a9481ef5104
-    with:
-      apps-dir: apps
-      config: store.config.json
-      environment: store-publish
-      appcheck-ref: da176f7f0bae2742a7723130fe089a9481ef5104
-    secrets:
-      DESK_STORE_SIGNING_KEY: ${{ secrets.DESK_STORE_SIGNING_KEY }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.26.10'
+      - name: Build app source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          go install "github.com/xyzphp/desk-store/cmd/appcheck@$APPCHECK_REF"
+          previous=$(mktemp -d)
+          mkdir -p "$previous/apps"
+          if gh release view "$SOURCE_TAG" >/dev/null 2>&1; then
+            gh release download "$SOURCE_TAG" --pattern index.json --pattern chatgpt-monitor.json --dir "$previous"
+            mv "$previous/chatgpt-monitor.json" "$previous/apps/"
+          else
+            pages=https://xyzphp.github.io/codexMeter/api/v1
+            curl -fsSL --max-time 30 "$pages/index.json" -o "$previous/index.json"
+            curl -fsSL --max-time 30 "$pages/apps/chatgpt-monitor.json" -o "$previous/apps/chatgpt-monitor.json"
+          fi
+          appcheck check
+          appcheck build -out dist/public -previous "$previous"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: app-source
+          path: dist/public
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: store-publish
+    steps:
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.26.10'
+          cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: app-source
+          path: dist/public
+      - name: Sign and verify source
+        env:
+          DESK_STORE_SIGNING_KEY: ${{ secrets.DESK_STORE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          go install "github.com/xyzphp/desk-store/cmd/appcheck@$APPCHECK_REF"
+          appcheck sign -out dist/public -require-configured
+          appcheck verify -out dist/public
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: signed-app-source
+          path: dist/public/api/v1
+          if-no-files-found: error
+
+  release:
+    needs: sign
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: signed-app-source
+          path: source
+      - name: Publish signed Release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          assets=(source/packages/*.zip source/assets/chatgpt-monitor/icon.svg source/store.json source/apps/chatgpt-monitor.json)
+          if [[ -f source/advisories.json ]]; then
+            assets+=(source/advisories.json source/advisories.json.sig)
+          fi
+          if gh release view "$SOURCE_TAG" >/dev/null 2>&1; then
+            gh release upload "$SOURCE_TAG" "${assets[@]}" --clobber
+            gh release upload "$SOURCE_TAG" source/index.json --clobber
+          else
+            gh release create "$SOURCE_TAG" "${assets[@]}" source/index.json --target "$GITHUB_SHA" \
+              --title 'GPT Monitor app source' --notes 'Signed catalog and install package for the desktop app store.' --latest=false
+          fi
