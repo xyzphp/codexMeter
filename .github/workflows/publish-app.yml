@@ -28,3 +28,5 @@ jobs:
       config: store.config.json
       environment: store-publish
       appcheck-ref: da176f7f0bae2742a7723130fe089a9481ef5104
+    secrets:
+      DESK_STORE_SIGNING_KEY: ${{ secrets.DESK_STORE_SIGNING_KEY }}
