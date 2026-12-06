@@ -18,6 +18,8 @@
 
 单应用源发布的是桌面扩展包。额度数据仍由自行部署的 codexMeter 服务提供，连接凭据在安装时填写。扩展包在 [`apps/chatgpt-monitor`](apps/chatgpt-monitor) 维护，安装包有变动时递增 `package/manifest.json` 的版本。推送到 `main` 后，`Publish App Source` 工作流将签名目录和安装包发布到专用的 [`desk-store-source` Release](https://github.com/xyzphp/codexMeter/releases/tag/desk-store-source)。支持该来源的新版本桌面系统从 Release 安装和检查更新。GitHub 的 `store-publish` 环境保存签名私钥，仅允许 `main` 使用。
 
+工作流在扩展包目录、来源配置或发布工作流发生变更时自动触发，也可手动运行。发布步骤、路径过滤和失败排查见[单应用源发布流程](docs/github-actions.md#gpt-监控单应用源发布)。
+
 ## 效果演示
 
 ### 设备实机效果
